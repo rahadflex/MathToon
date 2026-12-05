@@ -18,6 +18,8 @@ Local: `flutter pub get && flutter build apk --release`
   plugin is applied properly (fixes the `applicationName` placeholder error).
 - AGP 8.6.0, Gradle 8.7, Kotlin 1.9.24, compileSdk 35, minSdk 24 (needed by FFmpeg).
 - A namespace fallback for older plugins in `android/build.gradle`.
+- `ffmpeg_kit_flutter_new` pinned to 3.2.0. Versions before 3.0.0 download their FFmpeg
+  .aar from a dead URL at build time and fail to compile.
 - Risky dependencies removed (Isar, flutter_appauth, workmanager, secure storage).
 - `assets/audio` and `assets/images` contain `.gitkeep` so the folders exist.
 
