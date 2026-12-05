@@ -16,7 +16,7 @@ class VideoRenderService {
     // Draws a black, formula-led motion graphic. Stickman scene composition is
     // intentionally generated as SVG frames by the scene renderer in future releases.
     final escaped = topic.replaceAll("'", r"\'").replaceAll(':', r'\:');
-    final command = "-y -f lavfi -i color=c=black:s=$widthx$height:r=30:d=$durationSeconds "
+   final command = "-y -f lavfi -i color=c=black:s=${width}x$height:r=30:d=$durationSeconds "
       "${musicPath.isNotEmpty && await File(musicPath).exists() ? "-stream_loop -1 -i '$musicPath' " : ""}"
       "-vf \"drawtext=text='$escaped':fontcolor=yellow:fontsize=120:x=(w-text_w)/2:y=(h-text_h)/2,"
       "fade=t=in:st=0:d=2,fade=t=out:st=${durationSeconds - 3}:d=3\" "
