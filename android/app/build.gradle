@@ -1,33 +1,35 @@
-
 plugins {
     id "com.android.application"
-    id "org.jetbrains.kotlin.android"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin plugins.
     id "dev.flutter.flutter-gradle-plugin"
 }
 
-import java.util.Properties
-
 def localProperties = new Properties()
-def localPropertiesFile = rootProject.file('local.properties')
-
+def localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
-    localPropertiesFile.withReader('UTF-8') {
-        localProperties.load(it)
+    localPropertiesFile.withReader("UTF-8") { reader ->
+        localProperties.load(reader)
     }
 }
 
-def flutterVersionCode = localProperties.getProperty('flutter.versionCode') ?: '1'
-def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
+def flutterVersionCode = localProperties.getProperty("flutter.versionCode")
+if (flutterVersionCode == null) {
+    flutterVersionCode = "1"
+}
+
+def flutterVersionName = localProperties.getProperty("flutter.versionName")
+if (flutterVersionName == null) {
+    flutterVersionName = "1.0"
+}
 
 android {
-    namespace "com.mathtoon.studio"
+    namespace "com.rahadflex.mathtoon"
     compileSdk 35
-    ndkVersion "25.1.8937393"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-        coreLibraryDesugaringEnabled true
     }
 
     kotlinOptions {
@@ -35,20 +37,22 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.mathtoon.studio"
+        applicationId "com.rahadflex.mathtoon"
         minSdk 24
-        targetSdk 35
+        targetSdk 34
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
-        multiDexEnabled true
-        manifestPlaceholders = [
-        appAuthRedirectScheme: "com.mathtoon.studio"
-    ]
     }
-}
 
-dependencies {
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+    buildTypes {
+        release {
+            // Debug-signed so the APK installs for testing. Replace with a real
+            // keystore before publishing to a store.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
 }
 
 flutter {

@@ -1,4 +1,3 @@
-
 allprojects {
     repositories {
         google()
@@ -10,15 +9,26 @@ rootProject.buildDir = "../build"
 
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
 
-    project.evaluationDependsOn(":app")
-
-    plugins.withId("com.android.library") {
-        if (project.name == "isar_flutter_libs") {
-            project.extensions.getByName("android").namespace =
-                "dev.isar.isar_flutter_libs"
+// Older plugins (for example some without a namespace) fail under AGP 8.
+// This fills in a namespace when a plugin does not declare one.
+subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty("android")) {
+            def androidExt = project.android
+            try {
+                if (androidExt.hasProperty("namespace") && androidExt.namespace == null) {
+                    androidExt.namespace = project.group.toString()
+                }
+            } catch (Exception ignored) {
+            }
         }
     }
+}
+
+subprojects {
+    project.evaluationDependsOn(":app")
 }
 
 tasks.register("clean", Delete) {
