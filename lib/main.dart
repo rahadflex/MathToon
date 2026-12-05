@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:workmanager/workmanager.dart';
-import 'core/theme/app_theme.dart';
+
 import 'data/models/app_models.dart';
 import 'data/services/storage_service.dart';
 import 'presentation/app.dart';
