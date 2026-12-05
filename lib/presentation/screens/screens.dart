@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:isar/isar.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/app_models.dart';
 import '../../data/services/storage_service.dart';
@@ -30,8 +30,8 @@ class HomeScreen extends ConsumerWidget {
     future: ref.watch(storageProvider).videos(),
     builder: (context, snapshot) {
       final videos = snapshot.data ?? [];
-      return PageFrame(title: 'MathToon Studio', children: [
-        const Text('Your silent math story workspace', style: TextStyle(color: AppColors.muted)),
+      return PageFrame(title: 'MathToon Science Studio', children: [
+        const Text('Your silent math, physics and chemistry story workspace', style: TextStyle(color: AppColors.muted)),
         const SizedBox(height: 18),
         Row(children: [
           Expanded(child: _stat('Total Videos', '${videos.length}')),
@@ -47,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 20),
         Text('Recent Videos', style: Theme.of(context).textTheme.titleLarge),
         if (videos.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(20),
-          child: Text('No videos yet. Create your first math story.'))),
+          child: Text('No videos yet. Create your first science story.'))),
         ...videos.take(5).map((v) => Card(child: ListTile(
           leading: const Icon(Icons.movie_creation_outlined, color: AppColors.primary),
           title: Text(v.title), subtitle: Text('${v.topic} • ${v.status}')))),
@@ -69,6 +69,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   final _topic = TextEditingController(text: '1+1=2');
   final _duration = TextEditingController(text: '210');
   bool _vertical = true;
+  String _subject = 'Mathematics';
   bool _busy = false;
   String _status = 'Ready to create';
   @override
@@ -84,7 +85,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     setState(() { _busy = true; _status = 'Creating story...'; });
     try {
       final db = ref.read(isarProvider);
-      final story = await StoryEngine(db).generate(topic, seconds: seconds);
+      final story = await StoryEngine(db).generate(topic, seconds: seconds, subject: _subject);
       setState(() => _status = 'Story created. Rendering video...');
       final path = await VideoRenderService().render(topic: topic, durationSeconds: seconds,
         vertical: _vertical, musicPath: '', musicVolume: 70);
@@ -101,9 +102,14 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PageFrame(title: 'Create a Math Story', children: [
+  Widget build(BuildContext context) => PageFrame(title: 'Create a Science Story', children: [
+    const Text('Subject', style: TextStyle(fontWeight: FontWeight.bold)),
+    DropdownButtonFormField<String>(value: _subject, decoration: const InputDecoration(),
+      items: TopicEngine.subjects.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+      onChanged: (value) { if (value != null) setState(() { _subject = value; }); }),
+    const SizedBox(height: 16),
     const Text('Topic', style: TextStyle(fontWeight: FontWeight.bold)),
-    TextField(controller: _topic, decoration: const InputDecoration(hintText: 'Example: 1+1=2')),
+    TextField(controller: _topic, decoration: const InputDecoration(hintText: 'Example: F = ma, H₂O, or 1+1=2')),
     const SizedBox(height: 16),
     const Text('Video duration (seconds)', style: TextStyle(fontWeight: FontWeight.bold)),
     TextField(controller: _duration, keyboardType: TextInputType.number,
@@ -130,11 +136,16 @@ class TopicsScreen extends ConsumerStatefulWidget {
 }
 class _TopicsScreenState extends ConsumerState<TopicsScreen> {
   final _search = TextEditingController();
+  String _subject = 'Mathematics';
   @override
   Widget build(BuildContext context) => PageFrame(title: 'Topics Library', children: [
+    DropdownButtonFormField<String>(value: _subject, decoration: const InputDecoration(labelText: 'Subject'),
+      items: TopicEngine.subjects.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+      onChanged: (v) { if (v != null) setState(() => _subject = v); }),
+    const SizedBox(height: 12),
     TextField(controller: _search, decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search topics'),
       onChanged: (_) => setState(() {})),
-    ...TopicEngine.groups.map((g) {
+    ...TopicEngine.groupsFor(_subject).map((g) {
       final items = g.items.where((e) => e.toLowerCase().contains(_search.text.toLowerCase())).toList();
       if (items.isEmpty) return const SizedBox.shrink();
       return Card(child: ExpansionTile(title: Text(g.name), subtitle: Text('${items.length} topics'),
@@ -254,7 +265,7 @@ class HelpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const PageFrame(title: 'Help & Setup', children: [
     Text('Getting Started', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-    Text('Choose a math topic, set a duration between 3 and 5 minutes, select an aspect ratio, then generate a local draft.'),
+    Text('Choose a mathematics, physics or chemistry topic, set a duration between 3 and 5 minutes, select an aspect ratio, then generate a local draft.'),
     SizedBox(height: 16),
     Text('Connect YouTube', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
     Text('Create a Google Cloud project, enable YouTube Data API v3, configure an OAuth client for Android or installed-app use, then enter the client details in Settings. OAuth authorization must be completed before uploads can run.'),
