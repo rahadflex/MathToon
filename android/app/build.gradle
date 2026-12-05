@@ -36,7 +36,7 @@ android {
 
     defaultConfig {
         applicationId "com.mathtoon.studio"
-        minSdk 23
+        minSdk 24
         targetSdk 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
