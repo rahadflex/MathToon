@@ -31,7 +31,7 @@ jobs:
 
       - name: Reset Gradle wrapper (remove stale scripts, force Gradle 8.7)
         run: |
-          rm -f android/gradlew android/gradlew.bat android/gradle/wrapper/gradle-wrapper.jar
+          rm -f pubspec.lock android/gradlew android/gradlew.bat android/gradle/wrapper/gradle-wrapper.jar
           mkdir -p android/gradle/wrapper
           cat > android/gradle/wrapper/gradle-wrapper.properties <<'PROPS'
           distributionBase=GRADLE_USER_HOME
